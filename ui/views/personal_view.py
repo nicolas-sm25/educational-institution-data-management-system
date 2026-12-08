@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-from database.models import Docente, Administrativo
+from database.models.models import Docente, Administrativo
 from repositories.persona_repo import PersonaRepository
 from repositories.programa_repo import ProgramaRepository
 from ui.theme import COLORS

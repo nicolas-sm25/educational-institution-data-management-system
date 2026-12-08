@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from database.models import Programa, Estudiante, Pago, Docente, Administrativo
+from database.models.models import Programa, Estudiante, Pago, Docente, Administrativo
 
 TEST_EMAIL = "sorianomedinanicolas@gmail.com"
 

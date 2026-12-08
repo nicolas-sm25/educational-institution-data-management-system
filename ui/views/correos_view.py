@@ -1,7 +1,7 @@
 import threading
 import customtkinter as ctk
 from tkinter import messagebox
-from database.models import Docente, Administrativo
+from database.models.models import Docente, Administrativo
 from repositories.estudiante_repo import EstudianteRepository
 from repositories.persona_repo import PersonaRepository
 from services.email_service import EmailService
