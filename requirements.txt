@@ -1,0 +1,4 @@
+SQLAlchemy>=2.0.30
+customtkinter>=5.2.2
+packaging>=24.0
+pyinstaller>=6.10.0
