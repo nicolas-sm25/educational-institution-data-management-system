@@ -3,11 +3,11 @@ import customtkinter as ctk
 from PIL import Image
 from database.connection import SessionLocal
 from ui.theme import COLORS, resource_path
-from ui.views.dashboard_view import DashboardView
 from ui.views.estudiantes_view import EstudiantesView
-from ui.views.personal_view import PersonalView
+from ui.views.docentes_view import DocentesView
+from ui.views.administrativos_view import AdministrativosView
+from ui.views.programas_view import ProgramasView
 from ui.views.graduation_view import GraduacionView
-from ui.views.correos_view import CorreosView
 
 
 class ESATApp(ctk.CTk):
@@ -17,8 +17,8 @@ class ESATApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
 
         self.title("ESAT - Sistema de Gestión Académica y Administrativa (Beta)")
-        self.geometry("1280x760")
-        self.minsize(1100, 680)
+        self.geometry("1320x760")
+        self.minsize(1150, 680)
         self.configure(fg_color=COLORS["bg_light"])
 
         self.db = SessionLocal()
@@ -26,18 +26,16 @@ class ESATApp(ctk.CTk):
         self.current_view = None
 
         self._build_layout()
-        self.show_view("dashboard")
+        self.show_view("estudiantes")
 
     def _build_layout(self):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
-        # Barra lateral izquierda (Azul institucional)
         self.sidebar = ctk.CTkFrame(self, width=250, corner_radius=0, fg_color=COLORS["navy"])
         self.sidebar.grid(row=0, column=0, sticky="nsew")
         self.sidebar.grid_propagate(False)
 
-        # Contenedor blanco superior izquierdo para el logo ESAT
         logo_card = ctk.CTkFrame(self.sidebar, fg_color=COLORS["white"], corner_radius=12)
         logo_card.pack(fill="x", padx=16, pady=(18, 20))
 
@@ -54,13 +52,12 @@ class ESATApp(ctk.CTk):
                 text_color=COLORS["navy"],
             ).pack(pady=20)
 
-        # Botones de navegación
         menu_items = [
-            ("dashboard", "  Panel General"),
-            ("estudiantes", "  Estudiantes y Pagos"),
-            ("personal", "  Docentes / Admin / Prog."),
-            ("graduacion", "  Graduaciones y Diplomas"),
-            ("correos", "  Comunicados por Correo"),
+            ("estudiantes", "  Estudiantes"),
+            ("docentes", "  Docentes"),
+            ("administrativos", "  Administrativos"),
+            ("programas", "  Técnicos / Carreras"),
+            ("graduacion", "  Graduaciones"),
         ]
 
         for key, label in menu_items:
@@ -79,7 +76,6 @@ class ESATApp(ctk.CTk):
             btn.pack(fill="x", padx=14, pady=4)
             self.nav_buttons[key] = btn
 
-        # Pie de barra lateral
         ctk.CTkLabel(
             self.sidebar,
             text="Versión Beta • SQLite Local",
@@ -87,7 +83,6 @@ class ESATApp(ctk.CTk):
             text_color="#94A3B8",
         ).pack(side="bottom", pady=14)
 
-        # Contenedor principal derecho
         self.main_container = ctk.CTkFrame(self, corner_radius=0, fg_color=COLORS["bg_light"])
         self.main_container.grid(row=0, column=1, sticky="nsew", padx=20, pady=20)
         self.main_container.grid_columnconfigure(0, weight=1)
@@ -104,11 +99,11 @@ class ESATApp(ctk.CTk):
             self.current_view.destroy()
 
         views_map = {
-            "dashboard": DashboardView,
             "estudiantes": EstudiantesView,
-            "personal": PersonalView,
+            "docentes": DocentesView,
+            "administrativos": AdministrativosView,
+            "programas": ProgramasView,
             "graduacion": GraduacionView,
-            "correos": CorreosView,
         }
         view_cls = views_map[view_key]
         self.current_view = view_cls(self.main_container, self.db)

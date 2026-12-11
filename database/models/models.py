@@ -38,6 +38,7 @@ class Estudiante(Base):
     estado = Column(String(20), nullable=False, default="Activo")
     semestres_atraso = Column(Integer, nullable=False, default=0)
     fecha_registro = Column(DateTime, default=datetime.now)
+    fecha_graduacion = Column(DateTime, nullable=True)
 
     programa_id = Column(Integer, ForeignKey("programas.id"), nullable=False)
     programa = relationship("Programa", back_populates="estudiantes")
@@ -51,8 +52,7 @@ class Estudiante(Base):
     def restante(self) -> float:
         if not self.programa:
             return 0.0
-        saldo = self.programa.costo_semestre - self.total_pagado
-        return max(0.0, saldo)
+        return max(0.0, self.programa.costo_semestre - self.total_pagado)
 
 
 class Pago(Base):
@@ -76,6 +76,7 @@ class Docente(Base):
     correo = Column(String(120), nullable=False)
     telefono = Column(String(25), nullable=False)
     especialidad = Column(String(100), nullable=False)
+    pagado = Column(Boolean, nullable=False, default=False)
     activo = Column(Boolean, default=True)
 
 
@@ -88,4 +89,5 @@ class Administrativo(Base):
     correo = Column(String(120), nullable=False)
     telefono = Column(String(25), nullable=False)
     cargo = Column(String(100), nullable=False)
+    pagado = Column(Boolean, nullable=False, default=False)
     activo = Column(Boolean, default=True)

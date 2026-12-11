@@ -17,7 +17,6 @@ class GraduacionService:
         self.programa_repo = ProgramaRepository(db)
 
     def obtener_candidatos_cohorte(self, programa_id: int) -> List[Estudiante]:
-        """Obtiene los estudiantes en el último semestre del programa elegido."""
         programa = self.programa_repo.get_by_id(programa_id)
         if not programa:
             return []
@@ -32,20 +31,18 @@ class GraduacionService:
         ids_graduados: List[int],
         ids_atrasados: List[int],
     ) -> Dict[str, Any]:
-        """
-        Marca graduados como 'Egresado', incrementa atraso en los desmarcados
-        y exporta los datos de diplomas a CSV y JSON.
-        """
         programa = self.programa_repo.get_by_id(programa_id)
         if not programa:
             raise ValueError("El programa técnico seleccionado no existe.")
 
         graduados_objs: List[Estudiante] = []
+        ahora = datetime.now()
 
         for est_id in ids_graduados:
             est = self.estudiante_repo.get_by_id(est_id)
             if est:
                 est.estado = "Egresado"
+                est.fecha_graduacion = ahora
                 graduados_objs.append(est)
 
         for est_id in ids_atrasados:
@@ -88,19 +85,17 @@ class GraduacionService:
                 "correo": est.correo,
                 "telefono": est.telefono,
                 "programa_tecnico": nombre_programa,
-                "fecha_grado": datetime.now().strftime("%Y-%m-%d"),
+                "fecha_grado": est.fecha_graduacion.strftime("%Y-%m-%d %H:%M") if est.fecha_graduacion else "",
                 "paz_y_salvo": "SI" if est.restante == 0 else f"PENDIENTE (${est.restante:,.0f})",
             }
             for est in graduados
         ]
 
-        # Exportar CSV compatible con Excel (UTF-8 BOM)
         with open(ruta_csv, mode="w", newline="", encoding="utf-8-sig") as f_csv:
             writer = csv.DictWriter(f_csv, fieldnames=list(registros[0].keys()), delimiter=";")
             writer.writeheader()
             writer.writerows(registros)
 
-        # Exportar JSON estructurado
         with open(ruta_json, mode="w", encoding="utf-8") as f_json:
             json.dump(
                 {

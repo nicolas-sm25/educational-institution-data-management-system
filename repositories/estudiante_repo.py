@@ -15,10 +15,23 @@ class EstudianteRepository:
             selectinload(Estudiante.pagos),
         )
 
-    def get_all(self, filtro_texto: str = "", estado: Optional[str] = None) -> List[Estudiante]:
+    def get_all(
+        self,
+        filtro_texto: str = "",
+        estado: str = "Todos",
+        programa_id: Optional[int] = None,
+        semestre: Optional[int] = None,
+        estado_pago: str = "Todos",
+    ) -> List[Estudiante]:
         stmt = self._base_query().order_by(Estudiante.nombre_completo)
+
         if estado and estado != "Todos":
             stmt = stmt.where(Estudiante.estado == estado)
+        if programa_id is not None:
+            stmt = stmt.where(Estudiante.programa_id == programa_id)
+        if semestre is not None:
+            stmt = stmt.where(Estudiante.semestre_actual == semestre)
+
         if filtro_texto.strip():
             patron = f"%{filtro_texto.strip()}%"
             stmt = stmt.where(
@@ -28,14 +41,21 @@ class EstudianteRepository:
                     Estudiante.codigo_estudiante.ilike(patron),
                 )
             )
-        return list(self.db.scalars(stmt).all())
+
+        resultados = list(self.db.scalars(stmt).all())
+
+        if estado_pago == "Pago Completo":
+            resultados = [e for e in resultados if e.restante == 0]
+        elif estado_pago == "Pago Incompleto":
+            resultados = [e for e in resultados if e.restante > 0]
+
+        return resultados
 
     def get_by_id(self, estudiante_id: int) -> Optional[Estudiante]:
         stmt = self._base_query().where(Estudiante.id == estudiante_id)
         return self.db.scalar(stmt)
 
     def get_candidatos_grado(self, programa_id: int, semestre: int) -> List[Estudiante]:
-        """Obtiene estudiantes activos o atrasados de un programa y semestre específicos."""
         stmt = (
             self._base_query()
             .where(
@@ -48,7 +68,6 @@ class EstudianteRepository:
         return list(self.db.scalars(stmt).all())
 
     def generar_codigo_estudiante(self, programa_id: int) -> str:
-        """Genera un código único con formato AÑO-PROG-CONSECUTIVO (ej. 2026-SIS-005)."""
         programa = self.db.get(Programa, programa_id)
         sigla = programa.codigo_corto if programa else "GEN"
         anio = datetime.now().year
@@ -115,6 +134,8 @@ class EstudianteRepository:
         for key, value in kwargs.items():
             if hasattr(estudiante, key) and value is not None:
                 setattr(estudiante, key, value)
+        if estudiante.estado == "Egresado" and estudiante.fecha_graduacion is None:
+            estudiante.fecha_graduacion = datetime.now()
         self.db.commit()
         return self.get_by_id(estudiante_id)
 

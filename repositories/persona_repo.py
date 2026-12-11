@@ -7,16 +7,18 @@ PersonaModel = Union[Docente, Administrativo]
 
 
 class PersonaRepository:
-    """Repositorio unificado para Docentes y Administrativos."""
-
     def __init__(self, db: Session, model: Type[PersonaModel]):
         self.db = db
         self.model = model
 
-    def get_all(self, filtro_texto: str = "", solo_activos: bool = False) -> List[PersonaModel]:
+    def get_all(self, filtro_texto: str = "", filtro_pago: str = "Todos") -> List[PersonaModel]:
         stmt = select(self.model).order_by(self.model.nombre_completo)
-        if solo_activos:
-            stmt = stmt.where(self.model.activo.is_(True))
+
+        if filtro_pago == "Pagado":
+            stmt = stmt.where(self.model.pagado.is_(True))
+        elif filtro_pago == "Pendiente":
+            stmt = stmt.where(self.model.pagado.is_(False))
+
         if filtro_texto.strip():
             patron = f"%{filtro_texto.strip()}%"
             stmt = stmt.where(
@@ -44,6 +46,15 @@ class PersonaRepository:
         for key, value in kwargs.items():
             if hasattr(persona, key) and value is not None:
                 setattr(persona, key, value)
+        self.db.commit()
+        self.db.refresh(persona)
+        return persona
+
+    def alternar_pago(self, persona_id: int) -> Optional[PersonaModel]:
+        persona = self.get_by_id(persona_id)
+        if not persona:
+            return None
+        persona.pagado = not persona.pagado
         self.db.commit()
         self.db.refresh(persona)
         return persona
